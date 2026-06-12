@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DaVieva Provider Commission Tracker</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f5f4f2; color: #1a1a1a; }
+
+  header { background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); color: white; padding: 18px 28px; display: flex; align-items: center; gap: 14px; }
+  .logo { font-size: 22px; font-weight: 800; background: linear-gradient(90deg, #d4af37, #f0d060); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  header h1 { font-size: 18px; font-weight: 700; }
+  header p { font-size: 12px; opacity: 0.55; margin-top: 2px; }
+
+  .main { max-width: 1000px; margin: 0 auto; padding: 24px 28px; }
+
+  /* Summary cards */
+  .summary-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 24px; }
+  .sum-card { background: white; border-radius: 12px; padding: 18px; border: 1px solid #eee; text-align: center; }
+  .sum-card .lbl { font-size: 11px; color: #888; text-transform: uppercase; letter-spacing: 0.7px; margin-bottom: 6px; }
+  .sum-card .val { font-size: 24px; font-weight: 800; color: #1a1a2e; }
+  .sum-card .val.gold { color: #d4af37; }
+  .sum-card .val.green { color: #2e7d32; }
+
+  /* Log sale form */
+  .form-card { background: white; border-radius: 14px; padding: 22px; margin-bottom: 24px; border: 1px solid #eee; }
+  .form-card h2 { font-size: 14px; font-weight: 700; margin-bottom: 16px; color: #555; text-transform: uppercase; letter-spacing: 0.5px; }
+  .form-row { display: grid; grid-template-columns: 2fr 2fr 1fr 1fr auto; gap: 12px; align-items: end; }
+  .field { display: flex; flex-direction: column; gap: 5px; }
+  .field label { font-size: 11px; color: #888; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+  .field input, .field select { border: 1.5px solid #e0e0e0; border-radius: 8px; padding: 9px 12px; font-size: 14px; outline: none; background: #fafafa; }
+  .field input:focus, .field select:focus { border-color: #d4af37; background: white; }
+  .btn-add { background: #1a1a2e; color: white; border: none; border-radius: 8px; padding: 9px 20px; font-size: 14px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+  .btn-add:hover { background: #2d2d5e; }
+
+  /* Commission rate info */
+  .rate-note { font-size: 12px; color: #888; margin-top: 10px; padding: 10px 14px; background: #fffbef; border-radius: 8px; border-left: 3px solid #d4af37; }
+
+  /* Sales table */
+  .table-card { background: white; border-radius: 14px; border: 1px solid #eee; overflow: hidden; margin-bottom: 24px; }
+  .table-card-header { padding: 16px 22px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #f0f0f0; }
+  .table-card-header h2 { font-size: 14px; font-weight: 700; color: #555; text-transform: uppercase; letter-spacing: 0.5px; }
+  .btn-clear { background: none; border: 1px solid #eee; color: #888; border-radius: 6px; padding: 5px 12px; font-size: 12px; cursor: pointer; }
+  .btn-clear:hover { border-color: #e53935; color: #e53935; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  thead th { padding: 11px 16px; text-align: left; color: #888; font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; background: #fafafa; border-bottom: 1px solid #f0f0f0; }
+  tbody td { padding: 12px 16px; border-bottom: 1px solid #f8f8f8; }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:hover { background: #fafafa; }
+
+  .provider-pill { display: inline-block; padding: 3px 10px; border-radius: 10px; font-size: 11px; font-weight: 600; background: #e3f2fd; color: #1565c0; }
+  .comm-amount { font-weight: 700; color: #2e7d32; }
+  .delete-btn { background: none; border: none; color: #ccc; cursor: pointer; font-size: 16px; padding: 2px 6px; border-radius: 4px; }
+  .delete-btn:hover { color: #e53935; background: #ffebee; }
+
+  /* By-provider summary */
+  .provider-summary { background: white; border-radius: 14px; border: 1px solid #eee; overflow: hidden; }
+  .provider-summary h2 { padding: 16px 22px; font-size: 14px; font-weight: 700; color: #555; text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 1px solid #f0f0f0; }
+  .provider-row { display: flex; align-items: center; justify-content: space-between; padding: 14px 22px; border-bottom: 1px solid #f8f8f8; }
+  .provider-row:last-child { border-bottom: none; }
+  .prov-name { font-size: 14px; font-weight: 600; }
+  .prov-sales { font-size: 12px; color: #888; }
+  .prov-total { font-size: 16px; font-weight: 800; color: #d4af37; }
+  .prov-bar { flex: 1; margin: 0 16px; height: 8px; background: #eee; border-radius: 4px; }
+  .prov-bar-fill { height: 8px; background: linear-gradient(90deg, #d4af37, #f0c040); border-radius: 4px; }
+
+  .empty-state { text-align: center; padding: 40px; color: #bbb; font-size: 14px; }
+
+  @media (max-width: 700px) {
+    .summary-grid { grid-template-columns: repeat(2, 1fr); }
+    .form-row { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <span class="logo">DV</span>
+  <div>
+    <h1>Provider Commission Tracker</h1>
+    <p>Log product sales · Auto-calculate 10% commissions · Track by provider</p>
+  </div>
+</header>
+
+<div class="main">
+
+  <!-- Summary -->
+  <div class="summary-grid">
+    <div class="sum-card"><div class="lbl">Total Sales (Retail)</div><div class="val gold" id="totalSales">$0</div></div>
+    <div class="sum-card"><div class="lbl">Total Commissions</div><div class="val green" id="totalComm">$0</div></div>
+    <div class="sum-card"><div class="lbl">Units Sold</div><div class="val" id="totalUnits">0</div></div>
+    <div class="sum-card"><div class="lbl">Active Providers</div><div class="val" id="totalProviders">0</div></div>
+  </div>
+
+  <!-- Log Sale Form -->
+  <div class="form-card">
+    <h2>+ Log New Sale</h2>
+    <div class="form-row">
+      <div class="field">
+        <label>Provider</label>
+        <select id="f-provider">
+          <option value="">Select Provider...</option>
+          <option>Dr. Smith</option>
+          <option>Dr. Johnson</option>
+          <option>NP Williams</option>
+          <option>PA Davis</option>
+          <option>RN Martinez</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Product</label>
+        <select id="f-product" onchange="fillPrice()">
+          <option value="">Select Product...</option>
+          <option data-retail="145" data-cost="51.64" data-gp="93.36">Melasma HQ 4.1 — $145</option>
+          <option data-retail="175" data-cost="65.00" data-gp="110.00">Melasma HQ 8.1 — $175</option>
+          <option data-retail="179" data-cost="60.16" data-gp="118.84">Hair Restore Ultra — $179</option>
+          <option data-retail="249" data-cost="85.00" data-gp="164.00">Hair Restore LF Extra — $249</option>
+          <option data-retail="149" data-cost="56.48" data-gp="92.52">NAD+ Nasal Spray — $149</option>
+          <option data-retail="95" data-cost="28.00" data-gp="67.00">Melasma NT — $95</option>
+          <option data-retail="110" data-cost="35.00" data-gp="75.00">Anti-Aging Vita Gel — $110</option>
+          <option data-retail="135" data-cost="42.00" data-gp="93.00">Anti-Aging Siro Gel — $135</option>
+          <option data-retail="85" data-cost="28.00" data-gp="57.00">Tretinoin TAAN — $85</option>
+          <option data-retail="65" data-cost="18.00" data-gp="47.00">Oral Minoxidil — $65</option>
+          <option data-retail="199" data-cost="70.00" data-gp="129.00">Nutrafol + Hair Restore Lite — $199</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Retail Price</label>
+        <input id="f-retail" type="number" placeholder="$" min="0">
+      </div>
+      <div class="field">
+        <label>Date</label>
+        <input id="f-date" type="date">
+      </div>
+      <button class="btn-add" onclick="logSale()">Add Sale</button>
+    </div>
+    <div class="rate-note">💡 Commission rate: <strong>10% of retail price</strong>. All Rx products require a valid prescription on file.</div>
+  </div>
+
+  <!-- Sales Log Table -->
+  <div class="table-card">
+    <div class="table-card-header">
+      <h2>Sales Log</h2>
+      <button class="btn-clear" onclick="clearAll()">Clear All</button>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Date</th>
+          <th>Provider</th>
+          <th>Product</th>
+          <th>Retail</th>
+          <th>Gross Profit</th>
+          <th>Commission (10%)</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody id="salesBody">
+        <tr><td colspan="8" class="empty-state">No sales logged yet. Add your first sale above.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Provider Summary -->
+  <div class="provider-summary">
+    <h2>Commission Summary by Provider</h2>
+    <div id="providerSummary"><div class="empty-state">No data yet.</div></div>
+  </div>
+
+</div>
+
+<script>
+let sales = JSON.parse(localStorage.getItem('dv_sales') || '[]');
+
+function fillPrice() {
+  const sel = document.getElementById('f-product');
+  const opt = sel.options[sel.selectedIndex];
+  const retail = opt.dataset.retail;
+  if (retail) document.getElementById('f-retail').value = retail;
+}
+
+function logSale() {
+  const provider = document.getElementById('f-provider').value;
+  const productSel = document.getElementById('f-product');
+  const product = productSel.options[productSel.selectedIndex].text.split(' — ')[0];
+  const retail = parseFloat(document.getElementById('f-retail').value);
+  const date = document.getElementById('f-date').value;
+  const opt = productSel.options[productSel.selectedIndex];
+  const gp = parseFloat(opt.dataset.gp) || (retail * 0.65);
+
+  if (!provider) { alert('Select a provider.'); return; }
+  if (!product || productSel.selectedIndex === 0) { alert('Select a product.'); return; }
+  if (!retail || retail <= 0) { alert('Enter a retail price.'); return; }
+  if (!date) { alert('Enter a date.'); return; }
+
+  sales.push({ id: Date.now(), date, provider, product, retail, gp: gp, commission: +(retail * 0.10).toFixed(2) });
+  localStorage.setItem('dv_sales', JSON.stringify(sales));
+  render();
+
+  // Reset
+  document.getElementById('f-provider').value = '';
+  document.getElementById('f-product').value = '';
+  document.getElementById('f-retail').value = '';
+}
+
+function deleteSale(id) {
+  sales = sales.filter(s => s.id !== id);
+  localStorage.setItem('dv_sales', JSON.stringify(sales));
+  render();
+}
+
+function clearAll() {
+  if (confirm('Clear all sales data?')) {
+    sales = [];
+    localStorage.setItem('dv_sales', JSON.stringify(sales));
+    render();
+  }
+}
+
+function fmt(n) { return '$' + n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+
+function render() {
+  const totalSales = sales.reduce((s, x) => s + x.retail, 0);
+  const totalComm = sales.reduce((s, x) => s + x.commission, 0);
+  const providers = [...new Set(sales.map(s => s.provider))];
+
+  document.getElementById('totalSales').textContent = fmt(totalSales);
+  document.getElementById('totalComm').textContent = fmt(totalComm);
+  document.getElementById('totalUnits').textContent = sales.length;
+  document.getElementById('totalProviders').textContent = providers.length;
+
+  // Sales table
+  const body = document.getElementById('salesBody');
+  if (sales.length === 0) {
+    body.innerHTML = '<tr><td colspan="8" class="empty-state">No sales logged yet.</td></tr>';
+  } else {
+    const sorted = [...sales].sort((a, b) => new Date(b.date) - new Date(a.date));
+    body.innerHTML = sorted.map((s, i) => `
+      <tr>
+        <td style="color:#aaa">${sorted.length - i}</td>
+        <td>${new Date(s.date + 'T12:00:00').toLocaleDateString('en-US', {month:'short',day:'numeric',year:'numeric'})}</td>
+        <td><span class="provider-pill">${s.provider}</span></td>
+        <td>${s.product}</td>
+        <td><strong>${fmt(s.retail)}</strong></td>
+        <td style="color:#888">${fmt(s.gp)}</td>
+        <td class="comm-amount">${fmt(s.commission)}</td>
+        <td><button class="delete-btn" onclick="deleteSale(${s.id})">×</button></td>
+      </tr>
+    `).join('');
+  }
+
+  // Provider summary
+  const maxComm = providers.length ? Math.max(...providers.map(p => sales.filter(s => s.provider === p).reduce((a, s) => a + s.commission, 0))) : 1;
+  const provDiv = document.getElementById('providerSummary');
+  if (providers.length === 0) {
+    provDiv.innerHTML = '<div class="empty-state">No data yet.</div>';
+  } else {
+    provDiv.innerHTML = providers.map(p => {
+      const pSales = sales.filter(s => s.provider === p);
+      const pComm = pSales.reduce((a, s) => a + s.commission, 0);
+      const pRetail = pSales.reduce((a, s) => a + s.retail, 0);
+      const pct = Math.round((pComm / maxComm) * 100);
+      return `<div class="provider-row">
+        <div><div class="prov-name">${p}</div><div class="prov-sales">${pSales.length} sale${pSales.length!==1?'s':''} · ${fmt(pRetail)} retail</div></div>
+        <div class="prov-bar"><div class="prov-bar-fill" style="width:${pct}%"></div></div>
+        <div class="prov-total">${fmt(pComm)}</div>
+      </div>`;
+    }).join('');
+  }
+}
+
+// Init
+document.getElementById('f-date').value = new Date().toISOString().split('T')[0];
+render();
+</script>
+</body>
+</html>
