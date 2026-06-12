@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>DaVieva Provider Commission Tracker</title>
+<title>DaVieva Bundle Pricing Calculator</title>
 <style>
   :root { color-scheme: light; }
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -14,64 +14,87 @@
   header h1 { font-size: 18px; font-weight: 700; }
   header p { font-size: 12px; opacity: 0.55; margin-top: 2px; }
 
-  .main { max-width: 1000px; margin: 0 auto; padding: 24px 28px; }
+  .main { max-width: 1060px; margin: 0 auto; padding: 24px 28px; display: grid; grid-template-columns: 1fr 380px; gap: 22px; }
 
-  /* Summary cards */
-  .summary-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 24px; }
-  .sum-card { background: white; border-radius: 12px; padding: 18px; border: 1px solid #eee; text-align: center; }
-  .sum-card .lbl { font-size: 11px; color: #888; text-transform: uppercase; letter-spacing: 0.7px; margin-bottom: 6px; }
-  .sum-card .val { font-size: 24px; font-weight: 800; color: #1a1a2e; }
-  .sum-card .val.gold { color: #d4af37; }
-  .sum-card .val.green { color: #2e7d32; }
+  .section-title { font-size: 12px; color: #888; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 14px; }
 
-  /* Log sale form */
-  .form-card { background: white; border-radius: 14px; padding: 22px; margin-bottom: 24px; border: 1px solid #eee; }
-  .form-card h2 { font-size: 14px; font-weight: 700; margin-bottom: 16px; color: #555; text-transform: uppercase; letter-spacing: 0.5px; }
-  .form-row { display: grid; grid-template-columns: 2fr 2fr 1fr 1fr auto; gap: 12px; align-items: end; }
-  .field { display: flex; flex-direction: column; gap: 5px; }
-  .field label { font-size: 11px; color: #888; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
-  .field input, .field select { border: 1.5px solid #e0e0e0; border-radius: 8px; padding: 9px 12px; font-size: 14px; outline: none; background: #fafafa; }
-  .field input:focus, .field select:focus { border-color: #d4af37; background: white; }
-  .btn-add { background: #1a1a2e; color: white; border: none; border-radius: 8px; padding: 9px 20px; font-size: 14px; font-weight: 700; cursor: pointer; white-space: nowrap; }
-  .btn-add:hover { background: #2d2d5e; }
+  /* Preset bundles */
+  .preset-grid { display: grid; gap: 12px; margin-bottom: 22px; }
+  .preset-card { background: white; border: 2px solid #e8e8e8; border-radius: 12px; padding: 16px 18px; cursor: pointer; transition: all 0.18s; }
+  .preset-card:hover { border-color: #d4af37; }
+  .preset-card.active { border-color: #d4af37; background: #fffbef; }
+  .preset-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+  .preset-name { font-size: 15px; font-weight: 700; }
+  .preset-badge { font-size: 11px; padding: 3px 10px; border-radius: 10px; font-weight: 600; }
+  .badge-skin { background: #fff3e0; color: #e65100; }
+  .badge-hair { background: #e8f5e9; color: #2e7d32; }
+  .badge-custom { background: #f3e5f5; color: #7b1fa2; }
+  .preset-items { font-size: 12px; color: #888; line-height: 1.8; }
+  .preset-prices { display: flex; gap: 16px; margin-top: 10px; align-items: center; }
+  .preset-retail { font-size: 13px; color: #aaa; text-decoration: line-through; }
+  .preset-pkg { font-size: 16px; font-weight: 800; color: #d4af37; }
+  .preset-save { font-size: 11px; background: #e8f5e9; color: #2e7d32; padding: 3px 8px; border-radius: 6px; font-weight: 600; }
 
-  /* Commission rate info */
-  .rate-note { font-size: 12px; color: #888; margin-top: 10px; padding: 10px 14px; background: #fffbef; border-radius: 8px; border-left: 3px solid #d4af37; }
+  /* Custom builder */
+  .custom-card { background: white; border-radius: 12px; border: 1px solid #eee; padding: 18px; margin-bottom: 22px; }
+  .item-row { display: flex; align-items: center; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #f5f5f5; }
+  .item-row:last-child { border-bottom: none; }
+  .item-check { display: flex; align-items: center; gap: 10px; }
+  .item-check input[type=checkbox] { width: 16px; height: 16px; accent-color: #d4af37; cursor: pointer; }
+  .item-name { font-size: 13px; }
+  .item-cat { font-size: 11px; color: #aaa; }
+  .item-price { font-size: 13px; font-weight: 600; color: #1a1a2e; }
 
-  /* Sales table */
-  .table-card { background: white; border-radius: 14px; border: 1px solid #eee; overflow: hidden; margin-bottom: 24px; }
-  .table-card-header { padding: 16px 22px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #f0f0f0; }
-  .table-card-header h2 { font-size: 14px; font-weight: 700; color: #555; text-transform: uppercase; letter-spacing: 0.5px; }
-  .btn-clear { background: none; border: 1px solid #eee; color: #888; border-radius: 6px; padding: 5px 12px; font-size: 12px; cursor: pointer; }
-  .btn-clear:hover { border-color: #e53935; color: #e53935; }
+  .disc-row { display: flex; align-items: center; gap: 10px; margin-top: 12px; }
+  .disc-row label { font-size: 12px; color: #888; white-space: nowrap; }
+  .disc-row input { border: 1.5px solid #e0e0e0; border-radius: 8px; padding: 7px 10px; font-size: 13px; outline: none; width: 70px; }
+  .disc-row input:focus { border-color: #d4af37; }
 
-  table { width: 100%; border-collapse: collapse; font-size: 13px; }
-  thead th { padding: 11px 16px; text-align: left; color: #888; font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; background: #fafafa; border-bottom: 1px solid #f0f0f0; }
-  tbody td { padding: 12px 16px; border-bottom: 1px solid #f8f8f8; }
-  tbody tr:last-child td { border-bottom: none; }
-  tbody tr:hover { background: #fafafa; }
+  /* Quote panel */
+  .quote-panel { position: sticky; top: 20px; }
+  .quote-card { background: white; border-radius: 14px; border: 1px solid #eee; overflow: hidden; }
+  .quote-header { background: linear-gradient(135deg, #1a1a2e, #2d2d5e); color: white; padding: 18px 22px; }
+  .quote-header h2 { font-size: 16px; font-weight: 700; margin-bottom: 2px; }
+  .quote-header p { font-size: 12px; opacity: 0.55; }
+  .quote-body { padding: 18px 22px; }
 
-  .provider-pill { display: inline-block; padding: 3px 10px; border-radius: 10px; font-size: 11px; font-weight: 600; background: #e3f2fd; color: #1565c0; }
-  .comm-amount { font-weight: 700; color: #2e7d32; }
-  .delete-btn { background: none; border: none; color: #ccc; cursor: pointer; font-size: 16px; padding: 2px 6px; border-radius: 4px; }
-  .delete-btn:hover { color: #e53935; background: #ffebee; }
+  .quote-line { display: flex; justify-content: space-between; font-size: 13px; padding: 7px 0; border-bottom: 1px solid #f5f5f5; }
+  .quote-line:last-child { border-bottom: none; }
+  .quote-line .name { color: #555; }
+  .quote-line .price { font-weight: 600; }
+  .quote-line .strikethrough { text-decoration: line-through; color: #bbb; }
 
-  /* By-provider summary */
-  .provider-summary { background: white; border-radius: 14px; border: 1px solid #eee; overflow: hidden; }
-  .provider-summary h2 { padding: 16px 22px; font-size: 14px; font-weight: 700; color: #555; text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 1px solid #f0f0f0; }
-  .provider-row { display: flex; align-items: center; justify-content: space-between; padding: 14px 22px; border-bottom: 1px solid #f8f8f8; }
-  .provider-row:last-child { border-bottom: none; }
-  .prov-name { font-size: 14px; font-weight: 600; }
-  .prov-sales { font-size: 12px; color: #888; }
-  .prov-total { font-size: 16px; font-weight: 800; color: #d4af37; }
-  .prov-bar { flex: 1; margin: 0 16px; height: 8px; background: #eee; border-radius: 4px; }
-  .prov-bar-fill { height: 8px; background: linear-gradient(90deg, #d4af37, #f0c040); border-radius: 4px; }
+  .quote-divider { height: 1px; background: #eee; margin: 12px 0; }
 
-  .empty-state { text-align: center; padding: 40px; color: #bbb; font-size: 14px; }
+  .quote-total { background: #fffbef; border-radius: 10px; padding: 14px 16px; margin: 12px 0; }
+  .qt-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+  .qt-row:last-child { margin-bottom: 0; }
+  .qt-label { font-size: 12px; color: #888; }
+  .qt-value { font-size: 13px; font-weight: 700; }
+  .qt-total-label { font-size: 14px; font-weight: 700; color: #1a1a2e; }
+  .qt-total-value { font-size: 22px; font-weight: 800; color: #d4af37; }
+  .savings-badge { background: #e8f5e9; color: #2e7d32; padding: 4px 10px; border-radius: 8px; font-size: 12px; font-weight: 700; }
 
-  @media (max-width: 700px) {
-    .summary-grid { grid-template-columns: repeat(2, 1fr); }
-    .form-row { grid-template-columns: 1fr; }
+  .patient-field { margin-bottom: 12px; }
+  .patient-field label { font-size: 11px; color: #888; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; display: block; margin-bottom: 4px; }
+  .patient-field input { width: 100%; border: 1.5px solid #e0e0e0; border-radius: 8px; padding: 8px 12px; font-size: 13px; outline: none; }
+  .patient-field input:focus { border-color: #d4af37; }
+
+  .print-btn { width: 100%; padding: 12px; background: linear-gradient(135deg, #1a1a2e, #2d2d5e); color: white; border: none; border-radius: 10px; font-size: 14px; font-weight: 700; cursor: pointer; margin-top: 8px; }
+  .print-btn:hover { opacity: 0.9; }
+
+  .empty-quote { text-align: center; padding: 30px; color: #ccc; font-size: 14px; }
+
+  @media (max-width: 750px) {
+    .main { grid-template-columns: 1fr; }
+    .quote-panel { position: static; }
+  }
+
+  @media print {
+    header { background: #1a1a2e !important; -webkit-print-color-adjust: exact; }
+    .preset-grid, .custom-card, .section-title, .print-btn { display: none !important; }
+    .main { grid-template-columns: 1fr; }
+    .quote-panel { position: static; }
   }
 </style>
 </head>
@@ -80,202 +103,244 @@
 <header>
   <span class="logo">DV</span>
   <div>
-    <h1>Provider Commission Tracker</h1>
-    <p>Log product sales · Auto-calculate 10% commissions · Track by provider</p>
+    <h1>Bundle Pricing Calculator</h1>
+    <p>Select a preset bundle or build a custom package for consultation</p>
   </div>
 </header>
 
 <div class="main">
+  <!-- Left: Builder -->
+  <div>
+    <div class="section-title">Preset Treatment Programs</div>
+    <div class="preset-grid" id="presetGrid"></div>
 
-  <!-- Summary -->
-  <div class="summary-grid">
-    <div class="sum-card"><div class="lbl">Total Sales (Retail)</div><div class="val gold" id="totalSales">$0</div></div>
-    <div class="sum-card"><div class="lbl">Total Commissions</div><div class="val green" id="totalComm">$0</div></div>
-    <div class="sum-card"><div class="lbl">Units Sold</div><div class="val" id="totalUnits">0</div></div>
-    <div class="sum-card"><div class="lbl">Active Providers</div><div class="val" id="totalProviders">0</div></div>
-  </div>
-
-  <!-- Log Sale Form -->
-  <div class="form-card">
-    <h2>+ Log New Sale</h2>
-    <div class="form-row">
-      <div class="field">
-        <label>Provider</label>
-        <select id="f-provider">
-          <option value="">Select Provider...</option>
-          <option>Dr. Smith</option>
-          <option>Dr. Johnson</option>
-          <option>NP Williams</option>
-          <option>PA Davis</option>
-          <option>RN Martinez</option>
-        </select>
+    <div class="section-title">Custom Bundle Builder</div>
+    <div class="custom-card">
+      <div id="customItems"></div>
+      <div class="disc-row">
+        <label>Discount %</label>
+        <input id="discountPct" type="number" min="0" max="50" value="0" oninput="renderQuote()">
+        <span style="font-size:12px;color:#aaa">off total retail</span>
       </div>
-      <div class="field">
-        <label>Product</label>
-        <select id="f-product" onchange="fillPrice()">
-          <option value="">Select Product...</option>
-          <option data-retail="145" data-cost="51.64" data-gp="93.36">Melasma HQ 4.1 — $145</option>
-          <option data-retail="175" data-cost="65.00" data-gp="110.00">Melasma HQ 8.1 — $175</option>
-          <option data-retail="179" data-cost="60.16" data-gp="118.84">Hair Restore Ultra — $179</option>
-          <option data-retail="249" data-cost="85.00" data-gp="164.00">Hair Restore LF Extra — $249</option>
-          <option data-retail="149" data-cost="56.48" data-gp="92.52">NAD+ Nasal Spray — $149</option>
-          <option data-retail="95" data-cost="28.00" data-gp="67.00">Melasma NT — $95</option>
-          <option data-retail="110" data-cost="35.00" data-gp="75.00">Anti-Aging Vita Gel — $110</option>
-          <option data-retail="135" data-cost="42.00" data-gp="93.00">Anti-Aging Siro Gel — $135</option>
-          <option data-retail="85" data-cost="28.00" data-gp="57.00">Tretinoin TAAN — $85</option>
-          <option data-retail="65" data-cost="18.00" data-gp="47.00">Oral Minoxidil — $65</option>
-          <option data-retail="199" data-cost="70.00" data-gp="129.00">Nutrafol + Hair Restore Lite — $199</option>
-        </select>
-      </div>
-      <div class="field">
-        <label>Retail Price</label>
-        <input id="f-retail" type="number" placeholder="$" min="0">
-      </div>
-      <div class="field">
-        <label>Date</label>
-        <input id="f-date" type="date">
-      </div>
-      <button class="btn-add" onclick="logSale()">Add Sale</button>
     </div>
-    <div class="rate-note">💡 Commission rate: <strong>10% of retail price</strong>. All Rx products require a valid prescription on file.</div>
   </div>
 
-  <!-- Sales Log Table -->
-  <div class="table-card">
-    <div class="table-card-header">
-      <h2>Sales Log</h2>
-      <button class="btn-clear" onclick="clearAll()">Clear All</button>
+  <!-- Right: Quote -->
+  <div class="quote-panel">
+    <div class="quote-card">
+      <div class="quote-header">
+        <h2>Patient Quote</h2>
+        <p>Consultation pricing summary</p>
+      </div>
+      <div class="quote-body">
+        <div class="patient-field"><label>Patient Name</label><input id="qPatient" type="text" placeholder="First Last" oninput="renderQuote()"></div>
+        <div class="patient-field"><label>Date</label><input id="qDate" type="date" oninput="renderQuote()"></div>
+        <div id="quoteLines"></div>
+        <button class="print-btn" onclick="window.print()">🖨️ Print Quote</button>
+      </div>
     </div>
-    <table>
-      <thead>
-        <tr>
-          <th>#</th>
-          <th>Date</th>
-          <th>Provider</th>
-          <th>Product</th>
-          <th>Retail</th>
-          <th>Gross Profit</th>
-          <th>Commission (10%)</th>
-          <th></th>
-        </tr>
-      </thead>
-      <tbody id="salesBody">
-        <tr><td colspan="8" class="empty-state">No sales logged yet. Add your first sale above.</td></tr>
-      </tbody>
-    </table>
   </div>
-
-  <!-- Provider Summary -->
-  <div class="provider-summary">
-    <h2>Commission Summary by Provider</h2>
-    <div id="providerSummary"><div class="empty-state">No data yet.</div></div>
-  </div>
-
 </div>
 
 <script>
-let sales = JSON.parse(localStorage.getItem('dv_sales') || '[]');
+// ─── DATA ────────────────────────────────────────────
+const allItems = [
+  { id:'visia',    name:'VISIA Consultation',         cat:'Diagnostic',    price:95   },
+  { id:'hairmetrix',name:'HairMetrix Analysis',       cat:'Diagnostic',    price:95   },
+  { id:'mel-hq',   name:'Melasma HQ 4.1',             cat:'Rx Product',    price:145  },
+  { id:'mel-hq8',  name:'Melasma HQ 8.1',             cat:'Rx Product',    price:175  },
+  { id:'hair-ultra',name:'Hair Restore Ultra',         cat:'Rx Product',    price:179  },
+  { id:'hair-lf',  name:'Hair Restore LF Extra',       cat:'Rx Product',    price:249  },
+  { id:'nad-spray',name:'NAD+ Nasal Spray',            cat:'Rx Product',    price:149  },
+  { id:'tretinoin',name:'Tretinoin TAAN',               cat:'Rx Product',    price:85   },
+  { id:'oral-min', name:'Oral Minoxidil',               cat:'Rx Product',    price:65   },
+  { id:'nutrafol', name:'Nutrafol + Hair Restore Lite', cat:'Rx Product',    price:199  },
+  { id:'lg',       name:'Laser Genesis',                cat:'Procedure',     price:250  },
+  { id:'secret-rf',name:'Secret RF',                    cat:'Procedure',     price:400  },
+  { id:'rf-peel',  name:'Secret RF + Chemical Peel',   cat:'Procedure',     price:450  },
+  { id:'microneed',name:'Microneedling',                cat:'Procedure',     price:350  },
+  { id:'peel',     name:'Chemical Peel',                cat:'Procedure',     price:150  },
+  { id:'prp-1',    name:'PRP Session (single)',         cat:'Procedure',     price:799  },
+  { id:'prp-4',    name:'PRP Package (4 sessions)',     cat:'Procedure',     price:3196 },
+  { id:'exosome',  name:'Exosome Add-On',               cat:'Procedure',     price:1000 },
+];
 
-function fillPrice() {
-  const sel = document.getElementById('f-product');
-  const opt = sel.options[sel.selectedIndex];
-  const retail = opt.dataset.retail;
-  if (retail) document.getElementById('f-retail').value = retail;
+const presets = [
+  {
+    name: 'Hyperpigmentation Program',
+    badge: 'badge-skin',
+    badgeLabel: 'Skin',
+    items: ['visia','mel-hq','lg','lg','lg','lg','lg','lg','peel','peel','peel'],
+    retailOverride: 2190,
+    packagePrice: 1699,
+    description: 'VISIA · Melasma HQ · Laser Genesis ×6 · Chemical Peel ×3'
+  },
+  {
+    name: 'Hair Restoration Program',
+    badge: 'badge-hair',
+    badgeLabel: 'Hair',
+    items: ['hairmetrix','hair-ultra','prp-4','exosome'],
+    retailOverride: 4470,
+    packagePrice: 3499,
+    description: 'HairMetrix · Hair Restore Ultra · PRP ×4 · Exosome Add-On'
+  },
+  {
+    name: 'Skin Transformation Bundle',
+    badge: 'badge-skin',
+    badgeLabel: 'Skin',
+    items: ['visia','tretinoin','microneed','lg','lg','lg'],
+    retailOverride: 1420,
+    packagePrice: 1199,
+    description: 'VISIA · Tretinoin · Microneedling · Laser Genesis ×3'
+  },
+];
+
+let customSelected = new Set();
+let activePreset = null;
+
+// ─── BUILD UI ────────────────────────────────────────
+function buildPresets() {
+  document.getElementById('presetGrid').innerHTML = presets.map((p, i) => {
+    const savings = p.retailOverride - p.packagePrice;
+    const savePct = Math.round((savings / p.retailOverride) * 100);
+    return `<div class="preset-card" id="preset-${i}" onclick="selectPreset(${i})">
+      <div class="preset-top">
+        <span class="preset-name">${p.name}</span>
+        <span class="preset-badge ${p.badge}">${p.badgeLabel}</span>
+      </div>
+      <div class="preset-items">${p.description}</div>
+      <div class="preset-prices">
+        <span class="preset-retail">$${p.retailOverride.toLocaleString()}</span>
+        <span class="preset-pkg">$${p.packagePrice.toLocaleString()}</span>
+        <span class="preset-save">Save ${savePct}%</span>
+      </div>
+    </div>`;
+  }).join('');
 }
 
-function logSale() {
-  const provider = document.getElementById('f-provider').value;
-  const productSel = document.getElementById('f-product');
-  const product = productSel.options[productSel.selectedIndex].text.split(' — ')[0];
-  const retail = parseFloat(document.getElementById('f-retail').value);
-  const date = document.getElementById('f-date').value;
-  const opt = productSel.options[productSel.selectedIndex];
-  const gp = parseFloat(opt.dataset.gp) || (retail * 0.65);
-
-  if (!provider) { alert('Select a provider.'); return; }
-  if (!product || productSel.selectedIndex === 0) { alert('Select a product.'); return; }
-  if (!retail || retail <= 0) { alert('Enter a retail price.'); return; }
-  if (!date) { alert('Enter a date.'); return; }
-
-  sales.push({ id: Date.now(), date, provider, product, retail, gp: gp, commission: +(retail * 0.10).toFixed(2) });
-  localStorage.setItem('dv_sales', JSON.stringify(sales));
-  render();
-
-  // Reset
-  document.getElementById('f-provider').value = '';
-  document.getElementById('f-product').value = '';
-  document.getElementById('f-retail').value = '';
-}
-
-function deleteSale(id) {
-  sales = sales.filter(s => s.id !== id);
-  localStorage.setItem('dv_sales', JSON.stringify(sales));
-  render();
-}
-
-function clearAll() {
-  if (confirm('Clear all sales data?')) {
-    sales = [];
-    localStorage.setItem('dv_sales', JSON.stringify(sales));
-    render();
-  }
-}
-
-function fmt(n) { return '$' + n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
-
-function render() {
-  const totalSales = sales.reduce((s, x) => s + x.retail, 0);
-  const totalComm = sales.reduce((s, x) => s + x.commission, 0);
-  const providers = [...new Set(sales.map(s => s.provider))];
-
-  document.getElementById('totalSales').textContent = fmt(totalSales);
-  document.getElementById('totalComm').textContent = fmt(totalComm);
-  document.getElementById('totalUnits').textContent = sales.length;
-  document.getElementById('totalProviders').textContent = providers.length;
-
-  // Sales table
-  const body = document.getElementById('salesBody');
-  if (sales.length === 0) {
-    body.innerHTML = '<tr><td colspan="8" class="empty-state">No sales logged yet.</td></tr>';
-  } else {
-    const sorted = [...sales].sort((a, b) => new Date(b.date) - new Date(a.date));
-    body.innerHTML = sorted.map((s, i) => `
-      <tr>
-        <td style="color:#aaa">${sorted.length - i}</td>
-        <td>${new Date(s.date + 'T12:00:00').toLocaleDateString('en-US', {month:'short',day:'numeric',year:'numeric'})}</td>
-        <td><span class="provider-pill">${s.provider}</span></td>
-        <td>${s.product}</td>
-        <td><strong>${fmt(s.retail)}</strong></td>
-        <td style="color:#888">${fmt(s.gp)}</td>
-        <td class="comm-amount">${fmt(s.commission)}</td>
-        <td><button class="delete-btn" onclick="deleteSale(${s.id})">×</button></td>
-      </tr>
-    `).join('');
-  }
-
-  // Provider summary
-  const maxComm = providers.length ? Math.max(...providers.map(p => sales.filter(s => s.provider === p).reduce((a, s) => a + s.commission, 0))) : 1;
-  const provDiv = document.getElementById('providerSummary');
-  if (providers.length === 0) {
-    provDiv.innerHTML = '<div class="empty-state">No data yet.</div>';
-  } else {
-    provDiv.innerHTML = providers.map(p => {
-      const pSales = sales.filter(s => s.provider === p);
-      const pComm = pSales.reduce((a, s) => a + s.commission, 0);
-      const pRetail = pSales.reduce((a, s) => a + s.retail, 0);
-      const pct = Math.round((pComm / maxComm) * 100);
-      return `<div class="provider-row">
-        <div><div class="prov-name">${p}</div><div class="prov-sales">${pSales.length} sale${pSales.length!==1?'s':''} · ${fmt(pRetail)} retail</div></div>
-        <div class="prov-bar"><div class="prov-bar-fill" style="width:${pct}%"></div></div>
-        <div class="prov-total">${fmt(pComm)}</div>
+function buildCustomItems() {
+  const categories = ['Diagnostic', 'Rx Product', 'Procedure'];
+  let html = '';
+  categories.forEach(cat => {
+    const catItems = allItems.filter(i => i.cat === cat);
+    html += `<div style="font-size:11px;color:#aaa;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;padding:8px 0 4px">${cat}</div>`;
+    catItems.forEach(item => {
+      html += `<div class="item-row">
+        <div class="item-check">
+          <input type="checkbox" id="ci-${item.id}" onchange="toggleCustom('${item.id}')">
+          <div><div class="item-name">${item.name}</div></div>
+        </div>
+        <div class="item-price">$${item.price.toLocaleString()}</div>
       </div>`;
-    }).join('');
-  }
+    });
+  });
+  document.getElementById('customItems').innerHTML = html;
 }
 
-// Init
-document.getElementById('f-date').value = new Date().toISOString().split('T')[0];
-render();
+function selectPreset(i) {
+  if (activePreset === i) {
+    activePreset = null;
+    document.getElementById('preset-'+i).classList.remove('active');
+    // Uncheck custom
+    allItems.forEach(item => {
+      const cb = document.getElementById('ci-'+item.id);
+      if (cb) cb.checked = false;
+    });
+    customSelected.clear();
+  } else {
+    if (activePreset !== null) document.getElementById('preset-'+activePreset).classList.remove('active');
+    activePreset = i;
+    document.getElementById('preset-'+i).classList.add('active');
+    // Check items in preset
+    customSelected.clear();
+    allItems.forEach(item => {
+      const cb = document.getElementById('ci-'+item.id);
+      if (cb) cb.checked = false;
+    });
+    const preset = presets[i];
+    const uniq = [...new Set(preset.items)];
+    uniq.forEach(id => {
+      customSelected.add(id);
+      const cb = document.getElementById('ci-'+id);
+      if (cb) cb.checked = true;
+    });
+  }
+  renderQuote();
+}
+
+function toggleCustom(id) {
+  if (customSelected.has(id)) customSelected.delete(id);
+  else customSelected.add(id);
+  activePreset = null;
+  document.querySelectorAll('.preset-card').forEach(c => c.classList.remove('active'));
+  renderQuote();
+}
+
+function renderQuote() {
+  const lines = document.getElementById('quoteLines');
+  if (customSelected.size === 0 && activePreset === null) {
+    lines.innerHTML = '<div class="empty-quote">Select a preset bundle or choose items to build a quote.</div>';
+    return;
+  }
+
+  const patient = document.getElementById('qPatient').value || '—';
+  const date = document.getElementById('qDate').value;
+  const dateStr = date ? new Date(date + 'T12:00:00').toLocaleDateString('en-US', {month:'short',day:'numeric',year:'numeric'}) : new Date().toLocaleDateString();
+
+  let retailTotal = 0;
+  let packagePrice = null;
+  let lineItems = [];
+
+  if (activePreset !== null) {
+    const p = presets[activePreset];
+    retailTotal = p.retailOverride;
+    packagePrice = p.packagePrice;
+    // Build line items from unique items
+    const uniq = [...new Set(p.items)];
+    const counts = p.items.reduce((acc, id) => { acc[id] = (acc[id] || 0) + 1; return acc; }, {});
+    uniq.forEach(id => {
+      const item = allItems.find(i => i.id === id);
+      if (item) {
+        const n = counts[id];
+        lineItems.push({ name: item.name + (n > 1 ? ` ×${n}` : ''), price: item.price * n });
+      }
+    });
+  } else {
+    const items = allItems.filter(i => customSelected.has(i.id));
+    items.forEach(item => {
+      lineItems.push({ name: item.name, price: item.price });
+      retailTotal += item.price;
+    });
+    const discPct = parseFloat(document.getElementById('discountPct').value) || 0;
+    packagePrice = Math.round(retailTotal * (1 - discPct / 100));
+  }
+
+  const savings = retailTotal - packagePrice;
+  const savePct = retailTotal > 0 ? Math.round((savings / retailTotal) * 100) : 0;
+
+  lines.innerHTML = `
+    <div style="font-size:11px;color:#888;margin-bottom:8px">Patient: <strong>${patient}</strong> · ${dateStr}</div>
+    <div class="quote-divider"></div>
+    ${lineItems.map(l => `
+      <div class="quote-line">
+        <span class="name">${l.name}</span>
+        <span class="price">$${l.price.toLocaleString()}</span>
+      </div>
+    `).join('')}
+    <div class="quote-divider"></div>
+    <div class="quote-total">
+      <div class="qt-row"><span class="qt-label">Total Retail Value</span><span class="qt-value" style="text-decoration:line-through;color:#aaa">$${retailTotal.toLocaleString()}</span></div>
+      ${savings > 0 ? `<div class="qt-row"><span class="qt-label">Patient Savings</span><span class="savings-badge">-$${savings.toLocaleString()} (${savePct}% off)</span></div>` : ''}
+      <div class="qt-row" style="margin-top:6px"><span class="qt-total-label">Package Price</span><span class="qt-total-value">$${packagePrice.toLocaleString()}</span></div>
+    </div>
+  `;
+}
+
+// ─── INIT ────────────────────────────────────────────
+document.getElementById('qDate').value = new Date().toISOString().split('T')[0];
+buildPresets();
+buildCustomItems();
+renderQuote();
 </script>
 </body>
 </html>
